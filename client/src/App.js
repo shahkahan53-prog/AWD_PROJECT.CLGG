@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import StatsHeader from './components/StatsHeader';
 import CodeInputForm from './components/CodeInputForm';
@@ -13,47 +13,73 @@ function App() {
   const [generating, setGenerating] = useState(false);
   const [serverError, setServerError] = useState('');
   const [statusNotification, setStatusNotification] = useState(null);
+  const notificationTimerRef = useRef(null);
+
+  const showNotification = useCallback((notification, durationMs = 0) => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current);
+      notificationTimerRef.current = null;
+    }
+
+    setStatusNotification(notification);
+
+    if (durationMs > 0) {
+      notificationTimerRef.current = setTimeout(() => {
+        setStatusNotification(null);
+        notificationTimerRef.current = null;
+      }, durationMs);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (notificationTimerRef.current) {
+        clearTimeout(notificationTimerRef.current);
+      }
+    };
+  }, []);
 
   // Load all saved explanations on component mount
-  const loadExplanations = async () => {
+  const loadExplanations = useCallback(async () => {
     try {
       setLoadingHistory(true);
       setServerError('');
       const data = await fetchExplanations();
-      setExplanations(data);
-      // If there's at least one saved and none currently active, pick the newest one
-      if (data.length > 0 && !activeExplanation) {
-        setActiveExplanation(data[0]);
-      }
+      const safeData = Array.isArray(data) ? data : [];
+      setExplanations(safeData);
+      // Keep current active item if it still exists, otherwise pick newest
+      setActiveExplanation((prev) => {
+        if (prev && safeData.some((item) => item._id === prev._id)) {
+          return prev;
+        }
+        return safeData.length > 0 ? safeData[0] : null;
+      });
     } catch (err) {
       console.error('Failed to load history:', err);
       setServerError('Could not connect to backend server. Make sure the backend server is running.');
     } finally {
       setLoadingHistory(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadExplanations();
-  }, []);
+  }, [loadExplanations]);
 
   // Handle generating a new explanation
   const handleGenerate = async (codeData) => {
     try {
       setGenerating(true);
-      setStatusNotification(null);
+      showNotification(null);
       const response = await generateExplanation(codeData);
 
       // Prepend to history list and set as current active explanation
       setExplanations((prev) => [response.explanation, ...prev]);
       setActiveExplanation(response.explanation);
-      setStatusNotification({ type: 'success', text: 'Explanation generated & saved!' });
-
-      // Auto-clear notification after 4s
-      setTimeout(() => setStatusNotification(null), 4000);
+      showNotification({ type: 'success', text: 'Explanation generated & saved!' }, 4000);
     } catch (err) {
       console.error('Error generating explanation:', err);
-      setStatusNotification({
+      showNotification({
         type: 'error',
         text: err.message || 'Failed to explain code. Check your Gemini API key in server/.env.'
       });
@@ -66,16 +92,20 @@ function App() {
   const handleDelete = async (id) => {
     try {
       await removeExplanation(id);
-      setExplanations((prev) => prev.filter((item) => item._id !== id));
+      setExplanations((prev) => {
+        const remaining = prev.filter((item) => item._id !== id);
+        setActiveExplanation((current) => {
+          if (current && current._id === id) {
+            return remaining.length > 0 ? remaining[0] : null;
+          }
+          return current;
+        });
+        return remaining;
+      });
 
-      // If active item was deleted, clear it or pick next
-      if (activeExplanation && activeExplanation._id === id) {
-        setActiveExplanation(null);
-      }
-      setStatusNotification({ type: 'success', text: 'Explanation deleted.' });
-      setTimeout(() => setStatusNotification(null), 3000);
+      showNotification({ type: 'success', text: 'Explanation deleted.' }, 3000);
     } catch (err) {
-      alert('Delete failed: ' + err.message);
+      showNotification({ type: 'error', text: `Delete failed: ${err.message}` });
     }
   };
 
@@ -113,7 +143,7 @@ function App() {
             <button
               type="button"
               className="btn-text"
-              onClick={() => setStatusNotification(null)}
+              onClick={() => showNotification(null)}
             >
               ✕
             </button>

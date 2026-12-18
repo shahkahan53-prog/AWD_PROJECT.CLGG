@@ -14,7 +14,7 @@ function Navbar() {
 
         <div className="navbar-badge">
           <span className="pulse-dot"></span>
-          <span>Powered by Gemini 1.5</span>
+          <span>Powered by Gemini AI</span>
         </div>
       </div>
     </header>

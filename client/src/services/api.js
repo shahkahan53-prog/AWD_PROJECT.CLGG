@@ -1,5 +1,5 @@
-// Dynamic backend base URL (defaults to port 5002)
-export const BACKEND_URL = 'http://localhost:5002' || process.env.REACT_APP_BACKEND_URL;
+// Set REACT_APP_BACKEND_URL to the deployed API origin for production builds.
+export const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002';
 const API_BASE_URL = `${BACKEND_URL}/api/explain`;
 
 // Fetch all saved explanations from the backend
@@ -22,7 +22,7 @@ export async function generateExplanation(codeData) {
     body: JSON.stringify(codeData)
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(data.message || 'Failed to generate code explanation.');
@@ -37,7 +37,7 @@ export async function removeExplanation(id) {
     method: 'DELETE'
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(data.message || 'Failed to delete explanation.');

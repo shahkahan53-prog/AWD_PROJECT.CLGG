@@ -5,19 +5,29 @@ function HistoryList({ explanations, activeExplanation, onSelect, onDelete, onRe
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('all');
 
+  const safeExplanations = Array.isArray(explanations) ? explanations : [];
+
   // Collect unique languages in history
-  const languagesInHistory = ['all', ...Array.from(new Set(explanations.map((e) => e.language.toLowerCase())))];
+  const languagesInHistory = [
+    'all',
+    ...Array.from(new Set(safeExplanations.map((e) => (e.language || 'other').toLowerCase())))
+  ];
+
+  // Automatically fall back to 'all' if the filtered language no longer exists in history
+  const activeLanguage = languagesInHistory.includes(selectedLanguage) ? selectedLanguage : 'all';
 
   // Filter explanations based on search term and selected language
-  const filteredList = explanations.filter((item) => {
+  const filteredList = safeExplanations.filter((item) => {
     const query = searchQuery.toLowerCase();
+    const title = (item.title || '').toLowerCase();
+    const language = (item.language || 'other').toLowerCase();
+    const codeSnippet = (item.codeSnippet || '').toLowerCase();
+
     const matchesSearch =
-      item.title.toLowerCase().includes(query) ||
-      item.language.toLowerCase().includes(query) ||
-      item.codeSnippet.toLowerCase().includes(query);
+      title.includes(query) || language.includes(query) || codeSnippet.includes(query);
 
     const matchesLang =
-      selectedLanguage === 'all' || item.language.toLowerCase() === selectedLanguage;
+      activeLanguage === 'all' || language === activeLanguage;
 
     return matchesSearch && matchesLang;
   });
@@ -42,7 +52,7 @@ function HistoryList({ explanations, activeExplanation, onSelect, onDelete, onRe
         </button>
       </div>
 
-      {explanations.length > 0 && (
+      {safeExplanations.length > 0 && (
         <>
           <div className="search-box-wrapper">
             <input
@@ -60,7 +70,7 @@ function HistoryList({ explanations, activeExplanation, onSelect, onDelete, onRe
                 <button
                   key={lang}
                   type="button"
-                  className={`filter-pill text-capitalize ${selectedLanguage === lang ? 'active' : ''}`}
+                  className={`filter-pill text-capitalize ${activeLanguage === lang ? 'active' : ''}`}
                   onClick={() => setSelectedLanguage(lang)}
                 >
                   {lang}
@@ -76,7 +86,7 @@ function HistoryList({ explanations, activeExplanation, onSelect, onDelete, onRe
           <div className="spinner-sm"></div>
           <p>Loading history...</p>
         </div>
-      ) : explanations.length === 0 ? (
+      ) : safeExplanations.length === 0 ? (
         <div className="history-state-box">
           <span className="empty-icon-sm">🗂️</span>
           <p>No explanations saved yet.</p>

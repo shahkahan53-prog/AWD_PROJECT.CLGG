@@ -70,7 +70,39 @@ function SimpleMarkdownRenderer({ text }) {
     }
   });
 
+  // Flush unclosed fenced code block if Gemini output ended mid-block
+  if (inCodeBlock && codeBlockLines.length > 0) {
+    elements.push(
+      <pre key="code-unclosed" className="explanation-pre">
+        <code>{codeBlockLines.join('\n')}</code>
+      </pre>
+    );
+  }
+
   return <div className="formatted-explanation">{elements}</div>;
+}
+
+// Copy helper with fallback when navigator.clipboard is unavailable (e.g., non-HTTPS origins)
+function copyTextSafely(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  fallbackCopy(text);
+  return Promise.resolve();
+}
+
+function fallbackCopy(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+  } finally {
+    document.body.removeChild(textarea);
+  }
 }
 
 // Inline formatter for bold (**text**) and code (`text`)
@@ -114,13 +146,13 @@ function ExplanationView({ explanation, onDelete }) {
   }
 
   const handleCopyExplanation = () => {
-    navigator.clipboard.writeText(explanation.explanationText);
+    copyTextSafely(explanation.explanationText || '');
     setCopiedExplanation(true);
     setTimeout(() => setCopiedExplanation(false), 2000);
   };
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(explanation.codeSnippet);
+    copyTextSafely(explanation.codeSnippet || '');
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
   };
@@ -128,6 +160,7 @@ function ExplanationView({ explanation, onDelete }) {
   const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return '';
     return date.toLocaleDateString(undefined, {
       month: 'short',
       day: 'numeric',

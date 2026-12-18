@@ -1,11 +1,12 @@
 import React from 'react';
 
 function StatsHeader({ explanations }) {
-  const totalCount = explanations.length;
+  const safeExplanations = Array.isArray(explanations) ? explanations : [];
+  const totalCount = safeExplanations.length;
 
   // Calculate unique languages and most frequent language
   const languageCounts = {};
-  explanations.forEach((item) => {
+  safeExplanations.forEach((item) => {
     const lang = item.language || 'other';
     languageCounts[lang] = (languageCounts[lang] || 0) + 1;
   });
