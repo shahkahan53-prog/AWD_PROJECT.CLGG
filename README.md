@@ -11,7 +11,7 @@ A lightweight and beginner-friendly full-stack MERN (MongoDB, Express, React, No
   - 🌱 **Beginner Friendly**: Simple analogies, clear non-technical vocabulary, step-by-step walkthrough.
   - 🔍 **Line-by-Line Detailed**: In-depth syntax analysis, Big-O time and space complexity, and edge cases.
   - ⚡ **Quick Summary**: Fast 3-bullet point breakdown of purpose, logic, and inputs/outputs.
-- **Powered by Gemini AI**: Integrates Google's fast and smart `gemini-1.5-flash` model.
+- **Powered by Gemini AI**: Integrates Google's Gemini Flash models (`gemini-3.5-flash-lite` with automatic fallback across active Flash models).
 - **Saved History**: Automatically archives explanations in MongoDB.
 - **Search & Filter**: Find saved explanations by title, keyword, or language.
 - **One-Click Copy**: Copy code or explanations directly to clipboard.
@@ -110,10 +110,10 @@ npm start
 ## 📚 In-Depth Documentation
 
 For step-by-step guides written in simple English, check out the `docs/` folder:
-- [Overview & Getting Started](file:///e:/MERN_PROJECTS/ai-code-explainer/docs/README.md)
-- [Architecture & Data Flow](file:///e:/MERN_PROJECTS/ai-code-explainer/docs/ARCHITECTURE.md)
-- [Features Guide](file:///e:/MERN_PROJECTS/ai-code-explainer/docs/FEATURES.md)
-- [REST API Reference](file:///e:/MERN_PROJECTS/ai-code-explainer/docs/API.md)
+- [Overview & Getting Started](./docs/README.md)
+- [Architecture & Data Flow](./docs/ARCHITECTURE.md)
+- [Features Guide](./docs/FEATURES.md)
+- [REST API Reference](./docs/API.md)
 
 ---
 

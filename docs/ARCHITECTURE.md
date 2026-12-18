@@ -21,7 +21,7 @@ This document explains how **AI Code Explainer** works behind the scenes in very
          │ Mongoose      │ Google SDK
          ▼               ▼
       MongoDB       Google Gemini AI
-      Database       (gemini-1.5-flash)
+      Database       (Gemini Flash AI)
 ```
 
 ---

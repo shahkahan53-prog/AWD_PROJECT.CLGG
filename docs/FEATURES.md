@@ -41,7 +41,7 @@ The controller modifies the AI system instructions depending on the selected mod
 ## 3. Gemini AI Code Analysis
 
 **What it does:**
-Generates intelligent, structured explanations powered by Google's `gemini-1.5-flash` model.
+Generates intelligent, structured explanations powered by Google's Gemini Flash models with automatic fallback.
 
 **How it works:**
 The backend uses `@google/generative-ai` with your private `GEMINI_API_KEY`. It passes the engineered prompt to Gemini, receives the text response, and returns it to the client.

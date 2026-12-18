@@ -33,7 +33,7 @@ When learning to code, beginners often come across code snippets that look like 
    - **Beginner Friendly**: Simple analogies, clear non-technical vocabulary, step-by-step walkthrough.
    - **Line-by-Line Detailed**: In-depth Big-O complexity, syntax breakdown, edge cases, and best practices.
    - **Quick Summary**: Concise 3-bullet point overview of inputs, logic, and outputs.
-3. **Gemini AI Integration**: Uses Google's fast and smart `gemini-1.5-flash` model.
+3. **Gemini AI Integration**: Uses Google's Gemini Flash models (`gemini-3.5-flash-lite` with automatic fallback).
 4. **Persistent History**: Saves all explanations to MongoDB with date and language tags.
 5. **Search & Filter**: Search past explanations by title or language.
 6. **One-Click Copy**: Copy explanations or submitted code to your clipboard.
